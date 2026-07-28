@@ -1,9 +1,14 @@
-FROM php:8.3-cli
+FROM php:8.3-apache
 
 RUN docker-php-ext-install pdo_mysql
 
-WORKDIR /app
+RUN a2enmod rewrite
 
-COPY . /app
+RUN sed -i 's/Listen 80/Listen 10000/' /etc/apache2/ports.conf \
+    && sed -i 's/:80>/:10000>/' /etc/apache2/sites-available/000-default.conf
 
-CMD ["sh", "-c", "php -S 0.0.0.0:${PORT:-10000} -t /app"]
+WORKDIR /var/www/html
+
+COPY . /var/www/html/
+
+EXPOSE 10000
